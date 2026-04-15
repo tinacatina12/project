@@ -1,0 +1,1887 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SPU Staff Evaluation & Performance Review System</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- DataTables -->
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <!-- AOS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <!-- SweetAlert2 -->
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.12/dist/sweetalert2.min.css" rel="stylesheet">
+
+  <style>
+    /* ===========================
+       SPU Modern Enterprise Styles
+       Single-file CSS for the SPA
+       =========================== */
+
+    :root{
+      --deep-blue: #0b3d91;
+      --gold: #d4af37;
+      --soft-gray: #f4f6f9;
+      --glass-bg: rgba(255,255,255,0.6);
+      --glass-dark: rgba(10,20,40,0.45);
+      --card-radius: 14px;
+      --shadow-soft: 0 6px 18px rgba(11,61,145,0.08);
+      --glass-border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    html,body{height:100%;}
+    body{
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #eaf2ff 0%, #ffffff 100%);
+      color:#0b1b3a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      transition: background .3s ease, color .3s ease;
+    }
+
+    /* Dark mode */
+    body.dark{
+      background: linear-gradient(180deg,#07102a 0%, #071a3a 100%);
+      color:#e6eefc;
+    }
+
+    /* Layout */
+    .app {
+      display:flex;
+      min-height:100vh;
+      gap:20px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width:260px;
+      background: linear-gradient(180deg, rgba(11,61,145,0.95), rgba(6,34,80,0.95));
+      color:white;
+      padding:18px;
+      border-radius:16px;
+      margin:18px;
+      position:sticky;
+      top:18px;
+      height:calc(100vh - 36px);
+      box-shadow: 0 10px 30px rgba(2,10,40,0.25);
+      flex-shrink:0;
+    }
+    .sidebar .brand {font-weight:700; font-size:1.05rem; display:flex; gap:10px; align-items:center;}
+    .sidebar .nav-link {color:rgba(255,255,255,0.9); border-radius:10px;}
+    .sidebar .nav-link.active {background:rgba(255,255,255,0.06);}
+
+    /* Main content */
+    .main {
+      flex:1;
+      padding:22px;
+      margin-right:18px;
+    }
+
+    /* Top navbar */
+    .topbar {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .search-input{
+      width:420px;
+      max-width:60%;
+    }
+
+    /* Glass cards */
+    .card-glass{
+      background:var(--glass-bg);
+      border-radius:var(--card-radius);
+      padding:18px;
+      box-shadow:var(--shadow-soft);
+      border: 1px solid rgba(11,61,145,0.06);
+      backdrop-filter: blur(8px) saturate(120%);
+    }
+    body.dark .card-glass{
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* KPI widgets */
+    .kpi {
+      border-radius:12px;
+      padding:14px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      background:linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+    }
+    .kpi .value{font-weight:700; font-size:1.25rem;}
+    .kpi .label{font-size:0.85rem; color:rgba(11,27,50,0.6);}
+
+    /* Tables */
+    table.dataTable thead th {background:transparent; border-bottom:1px solid rgba(11,61,145,0.06);}
+    .table-responsive {border-radius:12px; overflow:hidden;}
+
+    /* Footer */
+    footer{margin-top:28px; text-align:center; color:rgba(11,27,50,0.5);}
+
+    /* Responsive */
+    @media (max-width: 992px){
+      .sidebar{display:none;}
+      .search-input{max-width:100%;}
+    }
+
+    /* Small helpers */
+    .avatar {
+      width:40px; height:40px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center;
+      background:linear-gradient(135deg,var(--deep-blue),#2b6bd6); color:white; font-weight:700;
+    }
+    .badge-gold{background:linear-gradient(90deg,var(--gold),#f0c85a); color:#0b1b3a; font-weight:700;}
+    .muted{color:rgba(11,27,50,0.45);}
+    .glass-panel{border-radius:12px; padding:12px; background:rgba(255,255,255,0.5);}
+
+    /* Breadcrumbs */
+    .breadcrumbs{font-size:0.9rem; color:rgba(11,27,50,0.6);}
+
+    /* Modal tweaks */
+    .modal-content{border-radius:12px;}
+
+    /* Skeleton loader */
+    .skeleton{background:linear-gradient(90deg,#e9eefc,#f6f9ff,#e9eefc); height:12px; border-radius:6px; animation: shimmer 1.6s infinite;}
+    @keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+  </style>
+</head>
+<body>
+  <div id="app" class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand mb-3">
+        <div class="avatar" id="brandAvatar">SP</div>
+        <div>
+          <div style="font-size:0.95rem">SPU</div>
+          <div style="font-size:0.78rem; opacity:0.9">Staff Evaluation System</div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <input id="globalSearch" class="form-control form-control-sm" placeholder="Search staff, reviews, reports..." />
+      </div>
+
+      <nav class="nav flex-column">
+        <a class="nav-link active" data-page="dashboard"><i class="fa-solid fa-gauge-high me-2"></i> Dashboard</a>
+        <a class="nav-link" data-page="staff"><i class="fa-solid fa-users me-2"></i> Staff Management</a>
+        <a class="nav-link" data-page="departments"><i class="fa-solid fa-sitemap me-2"></i> Departments</a>
+        <a class="nav-link" data-page="reviews"><i class="fa-solid fa-file-lines me-2"></i> Performance Reviews</a>
+        <a class="nav-link" data-page="selfappraisal"><i class="fa-solid fa-user-pen me-2"></i> Self Appraisal</a>
+        <a class="nav-link" data-page="goals"><i class="fa-solid fa-bullseye me-2"></i> KPI & Goals</a>
+        <a class="nav-link" data-page="feedback"><i class="fa-solid fa-comments me-2"></i> 360 Feedback</a>
+        <a class="nav-link" data-page="reports"><i class="fa-solid fa-chart-line me-2"></i> Reports & Analytics</a>
+        <a class="nav-link" data-page="notifications"><i class="fa-solid fa-bell me-2"></i> Notifications <span id="notifBadge" class="badge bg-danger ms-2">0</span></a>
+        <a class="nav-link" data-page="settings"><i class="fa-solid fa-gear me-2"></i> Settings</a>
+        <a class="nav-link" data-page="logs"><i class="fa-solid fa-clock-rotate-left me-2"></i> Audit Logs</a>
+      </nav>
+
+      <div style="position:absolute; bottom:18px; left:18px; right:18px;">
+        <div class="d-flex align-items-center gap-2">
+          <img src="" id="uniLogo" alt="" style="width:44px; height:44px; border-radius:8px; background:linear-gradient(90deg,var(--gold),#f0c85a)" />
+          <div>
+            <div style="font-weight:700">St Peters University</div>
+            <div style="font-size:0.8rem; opacity:0.9">2026 Enterprise Edition</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- TOPBAR -->
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="toggleSidebar" class="btn btn-sm btn-outline-secondary d-lg-none"><i class="fa-solid fa-bars"></i></button>
+          <div class="breadcrumbs" id="pageBreadcrumbs">Dashboard</div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <div class="me-2">
+            <select id="quickActions" class="form-select form-select-sm">
+              <option value="">Quick actions</option>
+              <option value="addStaff">Add Staff</option>
+              <option value="newReview">New Review</option>
+              <option value="exportData">Export Data</option>
+            </select>
+          </div>
+
+          <div class="me-2">
+            <button id="themeToggle" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-moon"></i></button>
+          </div>
+
+          <div class="dropdown">
+            <a class="d-flex align-items-center text-decoration-none" href="#" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+              <div class="me-2">
+                <div id="userAvatar" class="avatar">A</div>
+              </div>
+              <div class="text-end">
+                <div id="userName" style="font-weight:700">Guest</div>
+                <div id="userRole" style="font-size:0.8rem; opacity:0.8">Visitor</div>
+              </div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#" id="openProfile">Profile & Settings</a></li>
+              <li><a class="dropdown-item" href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE CONTAINER -->
+      <div id="pageContainer">
+        <!-- DASHBOARD PAGE -->
+        <section id="page-dashboard" class="page" data-page="dashboard">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Dashboard</h3>
+            <div class="muted">Welcome back — <span id="welcomeName">Guest</span></div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-lg-3 col-md-6">
+              <div class="card-glass kpi">
+                <div>
+                  <div class="muted">Total Staff</div>
+                  <div class="value" id="kpiTotalStaff">0</div>
+                </div>
+                <div class="ms-auto text-end">
+                  <i class="fa-solid fa-users fa-2x" style="opacity:0.12"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+              <div class="card-glass kpi">
+                <div>
+                  <div class="muted">Pending Reviews</div>
+                  <div class="value" id="kpiPending">0</div>
+                </div>
+                <div class="ms-auto text-end">
+                  <i class="fa-solid fa-hourglass-half fa-2x" style="opacity:0.12"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+              <div class="card-glass kpi">
+                <div>
+                  <div class="muted">Completed Reviews</div>
+                  <div class="value" id="kpiCompleted">0</div>
+                </div>
+                <div class="ms-auto text-end">
+                  <i class="fa-solid fa-check-circle fa-2x" style="opacity:0.12"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+              <div class="card-glass kpi">
+                <div>
+                  <div class="muted">Top Performer</div>
+                  <div class="value" id="kpiTop">—</div>
+                </div>
+                <div class="ms-auto text-end">
+                  <i class="fa-solid fa-trophy fa-2x" style="opacity:0.12"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mt-3 g-3">
+            <div class="col-lg-8">
+              <div class="card-glass">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h5 class="mb-0">Performance Trends</h5>
+                  <small class="muted">Last 12 months</small>
+                </div>
+                <canvas id="trendChart" height="140"></canvas>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="card-glass">
+                <h6>Recent Activities</h6>
+                <ul id="recentActivities" class="list-unstyled mb-0"></ul>
+              </div>
+
+              <div class="card-glass mt-3">
+                <h6>Notifications</h6>
+                <ul id="notifList" class="list-unstyled mb-0"></ul>
+                <div class="mt-2 text-end">
+                  <button id="markAllRead" class="btn btn-sm btn-outline-secondary">Mark all read</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mt-3">
+            <div class="col-12">
+              <div class="card-glass">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h5 class="mb-0">Staff Snapshot</h5>
+                  <div>
+                    <button id="btnAddStaff" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus me-1"></i> Add Staff</button>
+                    <button id="btnExportCSV" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-file-csv me-1"></i> Export CSV</button>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table id="staffTable" class="table table-striped table-hover" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th>Staff ID</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Email</th>
+                        <th>Date Joined</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- STAFF MANAGEMENT PAGE -->
+        <section id="page-staff" class="page d-none" data-page="staff">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Staff Management</h3>
+            <div>
+              <button id="staffAddBtn" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> Add Staff</button>
+              <button id="bulkImportBtn" class="btn btn-outline-secondary"><i class="fa-solid fa-file-import me-1"></i> Bulk Import</button>
+            </div>
+          </div>
+
+          <div class="card-glass">
+            <div class="table-responsive">
+              <table id="staffTableFull" class="table table-hover" style="width:100%">
+                <thead>
+                  <tr>
+                    <th><input type="checkbox" id="selectAllStaff" /></th>
+                    <th>Staff ID</th>
+                    <th>Name</th>
+                    <th>Gender</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                    <th>Date Joined</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- DEPARTMENTS PAGE -->
+        <section id="page-departments" class="page d-none" data-page="departments">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Departments & Faculties</h3>
+            <button id="addDeptBtn" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> Add Department</button>
+          </div>
+
+          <div class="card-glass">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <h6>Departments</h6>
+                <ul id="deptList" class="list-group"></ul>
+              </div>
+              <div class="col-md-6">
+                <h6>Department Details</h6>
+                <div id="deptDetails">Select a department to view details.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- REVIEWS PAGE -->
+        <section id="page-reviews" class="page d-none" data-page="reviews">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Performance Reviews</h3>
+            <div>
+              <button id="newReviewBtn" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> New Review</button>
+              <button id="reviewExportBtn" class="btn btn-outline-secondary"><i class="fa-solid fa-file-export me-1"></i> Export</button>
+            </div>
+          </div>
+
+          <div class="card-glass">
+            <div class="table-responsive">
+              <table id="reviewsTable" class="table table-hover" style="width:100%">
+                <thead>
+                  <tr>
+                    <th>Review ID</th>
+                    <th>Staff</th>
+                    <th>Reviewer</th>
+                    <th>Category</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SELF APPRAISAL PAGE -->
+        <section id="page-selfappraisal" class="page d-none" data-page="selfappraisal">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Self Appraisal</h3>
+            <button id="startSelfBtn" class="btn btn-primary">Start Self Appraisal</button>
+          </div>
+
+          <div class="card-glass">
+            <div id="selfList">No self appraisals yet.</div>
+          </div>
+        </section>
+
+        <!-- GOALS PAGE -->
+        <section id="page-goals" class="page d-none" data-page="goals">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>KPI & Goals</h3>
+            <button id="addGoalBtn" class="btn btn-primary">Add Goal</button>
+          </div>
+
+          <div class="card-glass">
+            <div id="goalsList"></div>
+          </div>
+        </section>
+
+        <!-- FEEDBACK PAGE -->
+        <section id="page-feedback" class="page d-none" data-page="feedback">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>360 Feedback</h3>
+            <button id="collectFeedbackBtn" class="btn btn-primary">Collect Feedback</button>
+          </div>
+
+          <div class="card-glass">
+            <div id="feedbackList">No feedback yet.</div>
+          </div>
+        </section>
+
+        <!-- REPORTS PAGE -->
+        <section id="page-reports" class="page d-none" data-page="reports">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Reports & Analytics</h3>
+            <div>
+              <select id="reportSelect" class="form-select form-select-sm">
+                <option value="topPerformers">Top Performers</option>
+                <option value="lowPerformers">Low Performers</option>
+                <option value="deptRanking">Department Ranking</option>
+                <option value="monthlyTrends">Monthly Trends</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card-glass">
+            <canvas id="reportChart" height="120"></canvas>
+          </div>
+        </section>
+
+        <!-- NOTIFICATIONS PAGE -->
+        <section id="page-notifications" class="page d-none" data-page="notifications">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Notifications</h3>
+            <div>
+              <button id="markAllReadBtn" class="btn btn-outline-secondary">Mark all read</button>
+              <button id="clearNotifBtn" class="btn btn-outline-danger">Clear</button>
+            </div>
+          </div>
+
+          <div class="card-glass">
+            <ul id="allNotifs" class="list-group"></ul>
+          </div>
+        </section>
+
+        <!-- SETTINGS PAGE -->
+        <section id="page-settings" class="page d-none" data-page="settings">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Settings</h3>
+            <div>
+              <button id="backupBtn" class="btn btn-outline-secondary">Backup Data</button>
+              <button id="restoreBtn" class="btn btn-outline-secondary">Restore</button>
+            </div>
+          </div>
+
+          <div class="card-glass">
+            <form id="settingsForm">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">University Name</label>
+                  <input id="settingUniName" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Primary Color</label>
+                  <input id="settingPrimary" type="color" class="form-control form-control-color" value="#0b3d91" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Review Period (months)</label>
+                  <input id="settingPeriod" type="number" class="form-control" min="1" value="12" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Enable Anonymous Feedback</label>
+                  <select id="settingAnon" class="form-select">
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <button class="btn btn-primary" id="saveSettings">Save Settings</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- AUDIT LOGS PAGE -->
+        <section id="page-logs" class="page d-none" data-page="logs">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Audit Logs</h3>
+            <div>
+              <button id="clearLogsBtn" class="btn btn-outline-danger">Clear Logs</button>
+            </div>
+          </div>
+
+          <div class="card-glass">
+            <ul id="logsList" class="list-group"></ul>
+          </div>
+        </section>
+
+      </div>
+
+      <footer class="mt-4">
+        <small>© St Peters University — SPU Staff Evaluation & Performance Review System 2026</small>
+      </footer>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <!-- Login / Register Modal -->
+  <div class="modal fade" id="authModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Sign In</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="loginForm">
+            <div class="mb-2">
+              <label class="form-label">Email</label>
+              <input id="loginEmail" class="form-control" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Password</label>
+              <input id="loginPassword" type="password" class="form-control" required />
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div><input id="rememberMe" type="checkbox" /> Remember me</div>
+              <a href="#" id="forgotLink">Forgot password?</a>
+            </div>
+            <div class="d-grid">
+              <button class="btn btn-primary" type="submit">Sign In</button>
+            </div>
+            <div class="mt-2 text-center muted">
+              Demo accounts seeded on first load. Use <strong>admin@spu.edu / admin123</strong> or <strong>hr@spu.edu / hr123</strong>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff Modal -->
+  <div class="modal fade" id="staffModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 id="staffModalTitle" class="modal-title">Add Staff</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="staffForm">
+            <input type="hidden" id="staffIdHidden" />
+            <div class="row g-2">
+              <div class="col-md-4">
+                <label class="form-label">Staff ID</label>
+                <input id="staffId" class="form-control" required />
+              </div>
+              <div class="col-md-8">
+                <label class="form-label">Full Name</label>
+                <input id="staffName" class="form-control" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Gender</label>
+                <select id="staffGender" class="form-select">
+                  <option>Male</option><option>Female</option><option>Other</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Department</label>
+                <select id="staffDept" class="form-select"></select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Role</label>
+                <select id="staffRole" class="form-select"></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input id="staffEmail" type="email" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input id="staffPhone" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Date Joined</label>
+                <input id="staffJoined" type="date" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Qualification</label>
+                <input id="staffQual" class="form-control" />
+              </div>
+              <div class="col-md-12">
+                <label class="form-label">Status</label>
+                <select id="staffStatus" class="form-select">
+                  <option>Active</option><option>On Leave</option><option>Retired</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-3 text-end">
+              <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button class="btn btn-primary" type="submit">Save Staff</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 id="reviewModalTitle" class="modal-title">New Review</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="reviewForm">
+            <input type="hidden" id="reviewIdHidden" />
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Staff</label>
+                <select id="reviewStaff" class="form-select"></select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Reviewer</label>
+                <select id="reviewReviewer" class="form-select"></select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Category</label>
+                <select id="reviewCategory" class="form-select">
+                  <option value="Lecturer">Lecturer</option>
+                  <option value="Admin">Admin Staff</option>
+                  <option value="Support">Support Staff</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <div id="ratingFields" class="row g-2"></div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Comments</label>
+                <textarea id="reviewComments" class="form-control" rows="3"></textarea>
+              </div>
+            </div>
+
+            <div class="mt-3 text-end">
+              <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button class="btn btn-primary" type="submit">Submit Review</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal fade" id="profileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Profile & Settings</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="profileForm">
+            <div class="mb-2">
+              <label class="form-label">Name</label>
+              <input id="profileName" class="form-control" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Email</label>
+              <input id="profileEmail" class="form-control" disabled />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Change Password</label>
+              <input id="profilePassword" type="password" class="form-control" placeholder="Leave blank to keep current" />
+            </div>
+            <div class="text-end">
+              <button class="btn btn-primary" id="saveProfile">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.12/dist/sweetalert2.all.min.js"></script>
+
+  <script>
+    /* ============================
+       Storage Utilities (storage.js)
+       ============================ */
+
+    const STORAGE_KEYS = {
+      users: 'spu_users',
+      staff: 'spu_staff',
+      reviews: 'spu_reviews',
+      departments: 'spu_departments',
+      goals: 'spu_goals',
+      notifications: 'spu_notifications',
+      settings: 'spu_settings',
+      logs: 'spu_logs',
+      session: 'spu_session'
+    };
+
+    function saveData(key, data){
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+    function getData(key){
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    }
+    function updateData(key, updater){
+      const cur = getData(key) || [];
+      const updated = updater(cur);
+      saveData(key, updated);
+      return updated;
+    }
+    function generateId(prefix='id'){
+      return prefix + '_' + Math.random().toString(36).slice(2,9);
+    }
+    function logAction(user, action, meta = null){
+      const logs = getData(STORAGE_KEYS.logs) || [];
+      logs.unshift({id: generateId('log'), user, action, meta, ts: new Date().toISOString()});
+      saveData(STORAGE_KEYS.logs, logs);
+    }
+
+    /* ============================
+       Seed Demo Data (seedDemoData)
+       ============================ */
+    function seedDemoData(){
+      if(getData(STORAGE_KEYS.users)) return;
+
+      // Users (demo accounts)
+      const users = [
+        {id:generateId('u'), name:'Super Admin', email:'admin@spu.edu', password:'admin123', role:'Super Admin'},
+        {id:generateId('u'), name:'HR Manager', email:'hr@spu.edu', password:'hr123', role:'HR Manager'},
+        {id:generateId('u'), name:'Vice Chancellor', email:'vc@spu.edu', password:'vc123', role:'Vice Chancellor'},
+        {id:generateId('u'), name:'Dean of Science', email:'dean@spu.edu', password:'dean123', role:'Dean'},
+        {id:generateId('u'), name:'HOD - CS', email:'hod.cs@spu.edu', password:'hod123', role:'Head of Department'},
+        {id:generateId('u'), name:'Lecturer Alice', email:'alice@spu.edu', password:'lect123', role:'Lecturer'},
+        {id:generateId('u'), name:'Support Bob', email:'bob@spu.edu', password:'support123', role:'Support Staff'},
+      ];
+      saveData(STORAGE_KEYS.users, users);
+
+      // Departments
+      const departments = [
+        {id:generateId('d'), name:'Computer Science', faculty:'Faculty of Science', hod:null},
+        {id:generateId('d'), name:'Mathematics', faculty:'Faculty of Science', hod:null},
+        {id:generateId('d'), name:'Administration', faculty:'Administration', hod:null},
+      ];
+      saveData(STORAGE_KEYS.departments, departments);
+
+      // Staff
+      const staff = [
+        {id:generateId('s'), staffId:'SPU-001', name:'Alice Johnson', gender:'Female', department:departments[0].id, faculty:'Faculty of Science', role:'Lecturer', email:'alice@spu.edu', phone:'+256700111222', joined:'2019-08-12', qualification:'PhD', status:'Active'},
+        {id:generateId('s'), staffId:'SPU-002', name:'Bob Kato', gender:'Male', department:departments[2].id, faculty:'Administration', role:'Support Staff', email:'bob@spu.edu', phone:'+256700333444', joined:'2020-03-01', qualification:'Diploma', status:'Active'},
+        {id:generateId('s'), staffId:'SPU-003', name:'Dr. Charles', gender:'Male', department:departments[0].id, faculty:'Faculty of Science', role:'Head of Department', email:'charles@spu.edu', phone:'+256700555666', joined:'2015-01-10', qualification:'PhD', status:'Active'},
+      ];
+      saveData(STORAGE_KEYS.staff, staff);
+
+      // Reviews
+      const reviews = [
+        {id:generateId('r'), staffId:staff[0].id, reviewerId:users[1].id, category:'Lecturer', scores:{Teaching:4,Research:3,Attendance:5}, comments:'Strong teaching, needs more publications', status:'Completed', date:new Date().toISOString()},
+        {id:generateId('r'), staffId:staff[1].id, reviewerId:users[1].id, category:'Support', scores:{Reliability:4,Quality:4,Punctuality:5}, comments:'Reliable support staff', status:'Pending', date:new Date().toISOString()},
+      ];
+      saveData(STORAGE_KEYS.reviews, reviews);
+
+      // Goals
+      const goals = [
+        {id:generateId('g'), staffId:staff[0].id, title:'Publish 2 papers', target:2, progress:1, deadline:'2026-12-31'},
+      ];
+      saveData(STORAGE_KEYS.goals, goals);
+
+      // Notifications
+      const notifs = [
+        {id:generateId('n'), title:'Review due for Alice', body:'Performance review due in 7 days', read:false, ts:new Date().toISOString()},
+      ];
+      saveData(STORAGE_KEYS.notifications, notifs);
+
+      // Settings
+      const settings = {
+        uniName:'St Peters University',
+        primaryColor:'#0b3d91',
+        reviewPeriodMonths:12,
+        anonymousFeedback:true
+      };
+      saveData(STORAGE_KEYS.settings, settings);
+
+      // Logs
+      saveData(STORAGE_KEYS.logs, [{id:generateId('log'), user:'system', action:'seeded demo data', meta:null, ts:new Date().toISOString()}]);
+    }
+
+    /* ============================
+       Auth Utilities (auth.js)
+       ============================ */
+    function currentSession(){
+      return getData(STORAGE_KEYS.session);
+    }
+    function setSession(user){
+      saveData(STORAGE_KEYS.session, {user, ts:new Date().toISOString()});
+      logAction(user.email || user.name, 'login');
+    }
+    function clearSession(){
+      const s = currentSession();
+      if(s && s.user) logAction(s.user.email || s.user.name, 'logout');
+      localStorage.removeItem(STORAGE_KEYS.session);
+    }
+
+    function findUserByEmail(email){
+      const users = getData(STORAGE_KEYS.users) || [];
+      return users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    }
+
+    /* ============================
+       UI & App Logic (app.js)
+       ============================ */
+
+    // Global references
+    let staffTableInstance = null;
+    let staffTableFullInstance = null;
+    let trendChart = null;
+    let reportChart = null;
+
+    // Roles and permissions (simple mapping)
+    const ROLES = ['Super Admin','HR Manager','Vice Chancellor','Dean','Head of Department','Lecturer','Support Staff','Reviewer'];
+
+    function init(){
+      seedDemoData();
+      initAOS();
+      bindUI();
+      loadSettingsToUI();
+      renderSidebarCounts();
+      initDataTables();
+      renderAllPages();
+      restoreSessionUI();
+      initCharts();
+      refreshAll();
+    }
+
+    function initAOS(){ AOS.init(); }
+
+    function bindUI(){
+      // Sidebar navigation
+      document.querySelectorAll('.sidebar .nav-link').forEach(el=>{
+        el.addEventListener('click', (e)=>{
+          document.querySelectorAll('.sidebar .nav-link').forEach(n=>n.classList.remove('active'));
+          el.classList.add('active');
+          const page = el.getAttribute('data-page');
+          showPage(page);
+        });
+      });
+
+      // Quick actions
+      document.getElementById('quickActions').addEventListener('change', (e)=>{
+        const v = e.target.value;
+        if(v==='addStaff') openStaffModal();
+        if(v==='newReview') openReviewModal();
+        if(v==='exportData') exportCSV();
+        e.target.value = '';
+      });
+
+      // Theme toggle
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+      // Global search
+      document.getElementById('globalSearch').addEventListener('input', (e)=>{
+        const q = e.target.value.toLowerCase();
+        filterStaffTables(q);
+      });
+
+      // Toggle sidebar (mobile)
+      document.getElementById('toggleSidebar').addEventListener('click', ()=>{
+        document.querySelector('.sidebar').classList.toggle('d-none');
+      });
+
+      // Login modal
+      const authModal = new bootstrap.Modal(document.getElementById('authModal'));
+      if(!currentSession()) authModal.show();
+
+      document.getElementById('loginForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = document.getElementById('loginPassword').value;
+        const user = findUserByEmail(email);
+        if(!user || user.password !== pass){
+          Swal.fire({icon:'error', title:'Invalid credentials', text:'Please check email and password.'});
+          return;
+        }
+        setSession(user);
+        authModal.hide();
+        restoreSessionUI();
+        refreshAll();
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', ()=>{
+        clearSession();
+        location.reload();
+      });
+
+      // Staff add button
+      document.getElementById('btnAddStaff').addEventListener('click', openStaffModal);
+      document.getElementById('staffAddBtn').addEventListener('click', openStaffModal);
+
+      // Staff form submit
+      document.getElementById('staffForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        saveStaffFromForm();
+      });
+
+      // Add department
+      document.getElementById('addDeptBtn').addEventListener('click', ()=>{
+        Swal.fire({
+          title:'Add Department',
+          html:
+            '<input id="deptName" class="swal2-input" placeholder="Department name">' +
+            '<input id="deptFaculty" class="swal2-input" placeholder="Faculty">',
+          preConfirm: ()=>{
+            const name = document.getElementById('deptName').value.trim();
+            const faculty = document.getElementById('deptFaculty').value.trim();
+            if(!name) Swal.showValidationMessage('Department name required');
+            return {name, faculty};
+          }
+        }).then(res=>{
+          if(res.isConfirmed){
+            const d = {id:generateId('d'), name:res.value.name, faculty:res.value.faculty, hod:null};
+            const deps = getData(STORAGE_KEYS.departments) || [];
+            deps.push(d); saveData(STORAGE_KEYS.departments, deps);
+            logAction(currentSession()?.user?.email || 'system', 'add_department', d);
+            Swal.fire('Added','Department added','success');
+            renderDepartments();
+            populateDeptSelects();
+          }
+        });
+      });
+
+      // New review
+      document.getElementById('newReviewBtn').addEventListener('click', openReviewModal);
+      document.getElementById('reviewForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        saveReviewFromForm();
+      });
+
+      // Profile
+      document.getElementById('openProfile').addEventListener('click', ()=>{
+        openProfileModal();
+      });
+      document.getElementById('profileForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        saveProfile();
+      });
+
+      // Export CSV
+      document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+
+      // Notifications
+      document.getElementById('markAllRead').addEventListener('click', markAllNotificationsRead);
+      document.getElementById('markAllReadBtn').addEventListener('click', markAllNotificationsRead);
+      document.getElementById('clearNotifBtn').addEventListener('click', clearNotifications);
+
+      // Settings save
+      document.getElementById('saveSettings').addEventListener('click', (e)=>{
+        e.preventDefault();
+        saveSettings();
+      });
+
+      // Backup & restore
+      document.getElementById('backupBtn').addEventListener('click', backupData);
+      document.getElementById('restoreBtn').addEventListener('click', restoreData);
+
+      // Logs clear
+      document.getElementById('clearLogsBtn').addEventListener('click', ()=>{
+        saveData(STORAGE_KEYS.logs, []);
+        renderLogs();
+      });
+
+      // Quick modal triggers
+      document.getElementById('bulkImportBtn').addEventListener('click', ()=>{
+        Swal.fire('Bulk import','This demo shows UI only. Paste CSV to import in a real integration.','info');
+      });
+
+      // Quick actions select
+      document.getElementById('reportSelect').addEventListener('change', renderReportChart);
+
+      // Staff table export
+      document.getElementById('reviewExportBtn').addEventListener('click', exportReviewsCSV);
+
+      // Quick start self appraisal
+      document.getElementById('startSelfBtn').addEventListener('click', ()=>{
+        Swal.fire('Self Appraisal','Self appraisal UI available in this demo. Create entries in the Self Appraisal module.','info');
+      });
+
+      // Quick add goal
+      document.getElementById('addGoalBtn').addEventListener('click', ()=>{
+        Swal.fire({
+          title:'Add Goal',
+          html:
+            '<input id="goalTitle" class="swal2-input" placeholder="Goal title">' +
+            '<input id="goalTarget" class="swal2-input" placeholder="Target (number)">' +
+            '<input id="goalDeadline" type="date" class="swal2-input">',
+          preConfirm: ()=>{
+            const title = document.getElementById('goalTitle').value.trim();
+            const target = parseInt(document.getElementById('goalTarget').value || '0');
+            const deadline = document.getElementById('goalDeadline').value;
+            if(!title) Swal.showValidationMessage('Title required');
+            return {title,target,deadline};
+          }
+        }).then(res=>{
+          if(res.isConfirmed){
+            const s = currentSession()?.user;
+            const staff = getData(STORAGE_KEYS.staff) || [];
+            const staffId = staff[0]?.id || null;
+            const g = {id:generateId('g'), staffId, title:res.value.title, target:res.value.target, progress:0, deadline:res.value.deadline};
+            const goals = getData(STORAGE_KEYS.goals) || [];
+            goals.push(g); saveData(STORAGE_KEYS.goals, goals);
+            Swal.fire('Added','Goal added','success');
+            renderGoals();
+          }
+        });
+      });
+
+      // Select all staff checkbox
+      document.getElementById('selectAllStaff').addEventListener('change', (e)=>{
+        const checked = e.target.checked;
+        document.querySelectorAll('.staff-select').forEach(cb=>cb.checked = checked);
+      });
+    }
+
+    /* ============================
+       Page Navigation & Rendering
+       ============================ */
+    function showPage(page){
+      document.querySelectorAll('.page').forEach(p=>p.classList.add('d-none'));
+      const el = document.querySelector(`#page-${page}`);
+      if(el) el.classList.remove('d-none');
+      document.getElementById('pageBreadcrumbs').innerText = page.charAt(0).toUpperCase() + page.slice(1);
+      // update active nav
+      document.querySelectorAll('.sidebar .nav-link').forEach(n=>{
+        n.classList.toggle('active', n.getAttribute('data-page')===page);
+      });
+      // refresh page-specific content
+      if(page==='staff') renderStaffTableFull();
+      if(page==='departments') renderDepartments();
+      if(page==='reviews') renderReviewsTable();
+      if(page==='reports') renderReportChart();
+      if(page==='notifications') renderAllNotifications();
+      if(page==='logs') renderLogs();
+    }
+
+    function renderAllPages(){
+      // default show dashboard
+      showPage('dashboard');
+    }
+
+    /* ============================
+       Session UI
+       ============================ */
+    function restoreSessionUI(){
+      const s = currentSession();
+      if(!s || !s.user){
+        document.getElementById('userName').innerText = 'Guest';
+        document.getElementById('userRole').innerText = 'Visitor';
+        document.getElementById('userAvatar').innerText = 'G';
+        document.getElementById('welcomeName').innerText = 'Guest';
+        return;
+      }
+      const u = s.user;
+      document.getElementById('userName').innerText = u.name;
+      document.getElementById('userRole').innerText = u.role;
+      document.getElementById('userAvatar').innerText = initials(u.name);
+      document.getElementById('brandAvatar').innerText = u.name.split(' ').map(n=>n[0]).slice(0,2).join('');
+      document.getElementById('welcomeName').innerText = u.name;
+    }
+
+    function initials(name){
+      return name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase();
+    }
+
+    /* ============================
+       Staff CRUD & UI
+       ============================ */
+    function populateDeptSelects(){
+      const deps = getData(STORAGE_KEYS.departments) || [];
+      const sel = document.getElementById('staffDept');
+      const deptList = document.getElementById('staffDept');
+      sel.innerHTML = '';
+      deps.forEach(d=>{
+        const opt = document.createElement('option');
+        opt.value = d.id; opt.textContent = d.name;
+        sel.appendChild(opt);
+      });
+
+      // also populate dept list in other selects
+      const deptSelects = document.querySelectorAll('.dept-select');
+      deptSelects.forEach(s=>{
+        s.innerHTML = '';
+        deps.forEach(d=>{
+          const opt = document.createElement('option'); opt.value = d.id; opt.textContent = d.name;
+          s.appendChild(opt);
+        });
+      });
+    }
+
+    function populateRoleSelect(){
+      const sel = document.getElementById('staffRole');
+      sel.innerHTML = '';
+      ROLES.forEach(r=>{
+        const opt = document.createElement('option'); opt.value = r; opt.textContent = r;
+        sel.appendChild(opt);
+      });
+    }
+
+    function openStaffModal(editId=null){
+      populateDeptSelects();
+      populateRoleSelect();
+      const modal = new bootstrap.Modal(document.getElementById('staffModal'));
+      document.getElementById('staffForm').reset();
+      document.getElementById('staffIdHidden').value = '';
+      document.getElementById('staffModalTitle').innerText = editId ? 'Edit Staff' : 'Add Staff';
+      if(editId){
+        const staff = (getData(STORAGE_KEYS.staff)||[]).find(s=>s.id===editId);
+        if(staff){
+          document.getElementById('staffIdHidden').value = staff.id;
+          document.getElementById('staffId').value = staff.staffId;
+          document.getElementById('staffName').value = staff.name;
+          document.getElementById('staffGender').value = staff.gender;
+          document.getElementById('staffDept').value = staff.department;
+          document.getElementById('staffRole').value = staff.role;
+          document.getElementById('staffEmail').value = staff.email;
+          document.getElementById('staffPhone').value = staff.phone;
+          document.getElementById('staffJoined').value = staff.joined;
+          document.getElementById('staffQual').value = staff.qualification;
+          document.getElementById('staffStatus').value = staff.status;
+        }
+      }
+      modal.show();
+    }
+
+    function saveStaffFromForm(){
+      const idHidden = document.getElementById('staffIdHidden').value;
+      const payload = {
+        staffId: document.getElementById('staffId').value.trim(),
+        name: document.getElementById('staffName').value.trim(),
+        gender: document.getElementById('staffGender').value,
+        department: document.getElementById('staffDept').value,
+        faculty: document.getElementById('staffDept').selectedOptions[0]?.text || '',
+        role: document.getElementById('staffRole').value,
+        email: document.getElementById('staffEmail').value.trim(),
+        phone: document.getElementById('staffPhone').value.trim(),
+        joined: document.getElementById('staffJoined').value,
+        qualification: document.getElementById('staffQual').value.trim(),
+        status: document.getElementById('staffStatus').value
+      };
+
+      if(!payload.staffId || !payload.name){
+        Swal.fire('Validation','Staff ID and Name are required','warning'); return;
+      }
+
+      if(idHidden){
+        // update
+        updateData(STORAGE_KEYS.staff, arr=>{
+          return arr.map(s => s.id===idHidden ? {...s, ...payload} : s);
+        });
+        logAction(currentSession()?.user?.email || 'system', 'edit_staff', payload);
+        Swal.fire('Saved','Staff updated','success');
+      } else {
+        const newStaff = {...payload, id:generateId('s')};
+        updateData(STORAGE_KEYS.staff, arr=>{ arr.push(newStaff); return arr; });
+        logAction(currentSession()?.user?.email || 'system', 'add_staff', newStaff);
+        Swal.fire('Added','Staff added','success');
+      }
+
+      bootstrap.Modal.getInstance(document.getElementById('staffModal')).hide();
+      refreshAll();
+    }
+
+    function renderStaffTable(){
+      const staff = getData(STORAGE_KEYS.staff) || [];
+      document.getElementById('kpiTotalStaff').innerText = staff.length;
+      const tbody = document.querySelector('#staffTable tbody');
+      tbody.innerHTML = '';
+      staff.forEach(s=>{
+        const dept = (getData(STORAGE_KEYS.departments)||[]).find(d=>d.id===s.department)?.name || '';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${s.staffId}</td>
+          <td>${s.name}</td>
+          <td>${s.role}</td>
+          <td>${dept}</td>
+          <td>${s.email || ''}</td>
+          <td>${s.joined || ''}</td>
+          <td><span class="badge bg-success">${s.status}</span></td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1 viewStaff" data-id="${s.id}"><i class="fa-solid fa-eye"></i></button>
+            <button class="btn btn-sm btn-outline-secondary me-1 editStaff" data-id="${s.id}"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-outline-danger delStaff" data-id="${s.id}"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // bind actions
+      document.querySelectorAll('.editStaff').forEach(btn=>{
+        btn.addEventListener('click', ()=>openStaffModal(btn.dataset.id));
+      });
+      document.querySelectorAll('.delStaff').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          Swal.fire({
+            title:'Delete staff?',
+            text:'This action cannot be undone.',
+            icon:'warning',
+            showCancelButton:true
+          }).then(res=>{
+            if(res.isConfirmed){
+              updateData(STORAGE_KEYS.staff, arr=>arr.filter(s=>s.id!==btn.dataset.id));
+              logAction(currentSession()?.user?.email || 'system', 'delete_staff', {id:btn.dataset.id});
+              Swal.fire('Deleted','Staff removed','success');
+              refreshAll();
+            }
+          });
+        });
+      });
+    }
+
+    function renderStaffTableFull(){
+      const staff = getData(STORAGE_KEYS.staff) || [];
+      const tbody = document.querySelector('#staffTableFull tbody');
+      tbody.innerHTML = '';
+      staff.forEach(s=>{
+        const dept = (getData(STORAGE_KEYS.departments)||[]).find(d=>d.id===s.department)?.name || '';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input class="staff-select" type="checkbox" data-id="${s.id}" /></td>
+          <td>${s.staffId}</td>
+          <td>${s.name}</td>
+          <td>${s.gender}</td>
+          <td>${dept}</td>
+          <td>${s.role}</td>
+          <td>${s.email || ''}</td>
+          <td>${s.joined || ''}</td>
+          <td>${s.status}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1 editStaff" data-id="${s.id}"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-outline-danger delStaff" data-id="${s.id}"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // bind
+      document.querySelectorAll('.editStaff').forEach(btn=>btn.addEventListener('click', ()=>openStaffModal(btn.dataset.id)));
+      document.querySelectorAll('.delStaff').forEach(btn=>btn.addEventListener('click', ()=>{
+        Swal.fire({
+          title:'Delete staff?',
+          icon:'warning', showCancelButton:true
+        }).then(res=>{
+          if(res.isConfirmed){
+            updateData(STORAGE_KEYS.staff, arr=>arr.filter(s=>s.id!==btn.dataset.id));
+            logAction(currentSession()?.user?.email || 'system', 'delete_staff', {id:btn.dataset.id});
+            refreshAll();
+          }
+        });
+      }));
+    }
+
+    function filterStaffTables(q){
+      // simple filter by name or id
+      document.querySelectorAll('#staffTable tbody tr, #staffTableFull tbody tr').forEach(tr=>{
+        const text = tr.innerText.toLowerCase();
+        tr.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+
+    /* ============================
+       Departments
+       ============================ */
+    function renderDepartments(){
+      const deps = getData(STORAGE_KEYS.departments) || [];
+      const list = document.getElementById('deptList');
+      list.innerHTML = '';
+      deps.forEach(d=>{
+        const li = document.createElement('li');
+        li.className = 'list-group-item d-flex justify-content-between align-items-center';
+        li.innerHTML = `<div><strong>${d.name}</strong><div class="muted">${d.faculty}</div></div>
+          <div>
+            <button class="btn btn-sm btn-outline-primary me-1 viewDept" data-id="${d.id}"><i class="fa-solid fa-eye"></i></button>
+            <button class="btn btn-sm btn-outline-secondary me-1 editDept" data-id="${d.id}"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-outline-danger delDept" data-id="${d.id}"><i class="fa-solid fa-trash"></i></button>
+          </div>`;
+        list.appendChild(li);
+      });
+
+      document.querySelectorAll('.viewDept').forEach(b=>{
+        b.addEventListener('click', ()=>{
+          const d = (getData(STORAGE_KEYS.departments)||[]).find(x=>x.id===b.dataset.id);
+          const staffCount = (getData(STORAGE_KEYS.staff)||[]).filter(s=>s.department===d.id).length;
+          document.getElementById('deptDetails').innerHTML = `<h6>${d.name}</h6><p>Faculty: ${d.faculty}</p><p>Staff count: ${staffCount}</p>`;
+        });
+      });
+
+      document.querySelectorAll('.delDept').forEach(b=>{
+        b.addEventListener('click', ()=>{
+          Swal.fire({title:'Delete department?', icon:'warning', showCancelButton:true}).then(res=>{
+            if(res.isConfirmed){
+              updateData(STORAGE_KEYS.departments, arr=>arr.filter(x=>x.id!==b.dataset.id));
+              logAction(currentSession()?.user?.email || 'system', 'delete_department', {id:b.dataset.id});
+              renderDepartments(); populateDeptSelects();
+            }
+          });
+        });
+      });
+
+      document.querySelectorAll('.editDept').forEach(b=>{
+        b.addEventListener('click', ()=>{
+          const d = (getData(STORAGE_KEYS.departments)||[]).find(x=>x.id===b.dataset.id);
+          Swal.fire({
+            title:'Edit Department',
+            html:`<input id="deptName" class="swal2-input" value="${d.name}"><input id="deptFaculty" class="swal2-input" value="${d.faculty}">`,
+            preConfirm: ()=>{
+              return {name:document.getElementById('deptName').value.trim(), faculty:document.getElementById('deptFaculty').value.trim()};
+            }
+          }).then(res=>{
+            if(res.isConfirmed){
+              updateData(STORAGE_KEYS.departments, arr=>arr.map(x=>x.id===d.id?{...x,name:res.value.name,faculty:res.value.faculty}:x));
+              logAction(currentSession()?.user?.email || 'system', 'edit_department', {id:d.id});
+              renderDepartments(); populateDeptSelects();
+            }
+          });
+        });
+      });
+    }
+
+    /* ============================
+       Reviews & Ratings
+       ============================ */
+    const REVIEW_CATEGORIES = {
+      Lecturer: ['Teaching Quality','Course Completion','Student Feedback','Research Output','Publications','Attendance','Innovation','Community Service'],
+      Admin: ['Productivity','Accuracy','Communication','Time Management','Teamwork','Discipline'],
+      Support: ['Reliability','Work Quality','Punctuality','Cooperation','Cleanliness']
+    };
+
+    function openReviewModal(editId=null){
+      const modal = new bootstrap.Modal(document.getElementById('reviewModal'));
+      document.getElementById('reviewForm').reset();
+      document.getElementById('reviewIdHidden').value = '';
+      populateReviewStaffs();
+      populateReviewReviewers();
+      if(editId){
+        // load review
+      }
+      buildRatingFields('Lecturer');
+      document.getElementById('reviewCategory').addEventListener('change', (e)=>buildRatingFields(e.target.value));
+      modal.show();
+    }
+
+    function populateReviewStaffs(){
+      const staff = getData(STORAGE_KEYS.staff) || [];
+      const sel = document.getElementById('reviewStaff');
+      sel.innerHTML = '';
+      staff.forEach(s=>{
+        const opt = document.createElement('option'); opt.value = s.id; opt.textContent = `${s.name} (${s.staffId})`;
+        sel.appendChild(opt);
+      });
+    }
+    function populateReviewReviewers(){
+      const users = getData(STORAGE_KEYS.users) || [];
+      const sel = document.getElementById('reviewReviewer');
+      sel.innerHTML = '';
+      users.forEach(u=>{
+        const opt = document.createElement('option'); opt.value = u.id; opt.textContent = `${u.name} — ${u.role}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function buildRatingFields(category){
+      const container = document.getElementById('ratingFields');
+      container.innerHTML = '';
+      const keys = REVIEW_CATEGORIES[category] || [];
+      keys.forEach(k=>{
+        const id = 'r_' + k.replace(/\s+/g,'_');
+        const col = document.createElement('div'); col.className = 'col-md-3';
+        col.innerHTML = `<label class="form-label">${k}</label>
+          <input type="range" min="1" max="5" value="3" class="form-range" id="${id}">
+          <div class="muted small">Score: <span id="${id}_val">3</span></div>`;
+        container.appendChild(col);
+        // bind
+        setTimeout(()=>{ // ensure element exists
+          const rng = document.getElementById(id);
+          const val = document.getElementById(id + '_val');
+          rng.addEventListener('input', ()=>val.innerText = rng.value);
+        },10);
+      });
+    }
+
+    function saveReviewFromForm(){
+      const idHidden = document.getElementById('reviewIdHidden').value;
+      const staffId = document.getElementById('reviewStaff').value;
+      const reviewerId = document.getElementById('reviewReviewer').value;
+      const category = document.getElementById('reviewCategory').value;
+      const keys = REVIEW_CATEGORIES[category] || [];
+      const scores = {};
+      keys.forEach(k=>{
+        const id = 'r_' + k.replace(/\s+/g,'_');
+        const el = document.getElementById(id);
+        if(el) scores[k] = parseInt(el.value);
+      });
+      const avg = Math.round(Object.values(scores).reduce((a,b)=>a+b,0) / (Object.values(scores).length || 1) * 10) / 10;
+      const comments = document.getElementById('reviewComments').value.trim();
+      const review = {id: idHidden || generateId('r'), staffId, reviewerId, category, scores, comments, status:'Completed', date:new Date().toISOString(), score:avg};
+
+      if(idHidden){
+        updateData(STORAGE_KEYS.reviews, arr=>arr.map(r=>r.id===idHidden?review:r));
+        logAction(currentSession()?.user?.email || 'system', 'edit_review', review);
+        Swal.fire('Saved','Review updated','success');
+      } else {
+        updateData(STORAGE_KEYS.reviews, arr=>{ arr.push(review); return arr; });
+        logAction(currentSession()?.user?.email || 'system', 'add_review', review);
+        Swal.fire('Submitted','Review submitted','success');
+      }
+
+      bootstrap.Modal.getInstance(document.getElementById('reviewModal')).hide();
+      refreshAll();
+    }
+
+    function renderReviewsTable(){
+      const reviews = getData(STORAGE_KEYS.reviews) || [];
+      const staff = getData(STORAGE_KEYS.staff) || [];
+      const users = getData(STORAGE_KEYS.users) || [];
+      const tbody = document.querySelector('#reviewsTable tbody');
+      tbody.innerHTML = '';
+      reviews.forEach(r=>{
+        const s = staff.find(x=>x.id===r.staffId);
+        const reviewer = users.find(u=>u.id===r.reviewerId);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.id}</td>
+          <td>${s?.name || '—'}</td>
+          <td>${reviewer?.name || '—'}</td>
+          <td>${r.category}</td>
+          <td>${r.score || '—'}</td>
+          <td>${r.status}</td>
+          <td>${new Date(r.date).toLocaleDateString()}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary viewReview" data-id="${r.id}"><i class="fa-solid fa-eye"></i></button>
+            <button class="btn btn-sm btn-outline-danger delReview" data-id="${r.id}"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.delReview').forEach(b=>{
+        b.addEventListener('click', ()=>{
+          Swal.fire({title:'Delete review?', icon:'warning', showCancelButton:true}).then(res=>{
+            if(res.isConfirmed){
+              updateData(STORAGE_KEYS.reviews, arr=>arr.filter(x=>x.id!==b.dataset.id));
+              logAction(currentSession()?.user?.email || 'system', 'delete_review', {id:b.dataset.id});
+              refreshAll();
+            }
+          });
+        });
+      });
+    }
+
+    /* ============================
+       Goals & KPI
+       ============================ */
+    function renderGoals(){
+      const goals = getData(STORAGE_KEYS.goals) || [];
+      const container = document.getElementById('goalsList');
+      container.innerHTML = '';
+      goals.forEach(g=>{
+        const staff = (getData(STORAGE_KEYS.staff)||[]).find(s=>s.id===g.staffId);
+        const div = document.createElement('div');
+        div.className = 'mb-2';
+        div.innerHTML = `<div class="d-flex justify-content-between align-items-center">
+          <div><strong>${g.title}</strong><div class="muted small">${staff?.name || '—'}</div></div>
+          <div style="width:220px">
+            <div class="progress" style="height:10px"><div class="progress-bar" role="progressbar" style="width:${(g.progress/g.target)*100}%"></div></div>
+            <div class="muted small text-end">${g.progress}/${g.target} — due ${g.deadline}</div>
+          </div>
+        </div>`;
+        container.appendChild(div);
+      });
+    }
+
+    /* ============================
+       Notifications
+       ============================ */
+    function renderAllNotifications(){
+      const notifs = getData(STORAGE_KEYS.notifications) || [];
+      const list = document.getElementById('allNotifs');
+      list.innerHTML = '';
+      notifs.forEach(n=>{
+        const li = document.createElement('li');
+        li.className = 'list-group-item d-flex justify-content-between align-items-start';
+        li.innerHTML = `<div><strong>${n.title}</strong><div class="muted small">${n.body}</div></div>
+          <div class="text-end"><small class="muted">${new Date(n.ts).toLocaleString()}</small></div>`;
+        list.appendChild(li);
+      });
+      document.getElementById('notifBadge').innerText = notifs.filter(n=>!n.read).length || 0;
+      // also render small list on dashboard
+      const dashList = document.getElementById('notifList'); dashList.innerHTML = '';
+      notifs.slice(0,5).forEach(n=>{
+        const li = document.createElement('li'); li.className='mb-2';
+        li.innerHTML = `<div><strong>${n.title}</strong><div class="muted small">${n.body}</div></div>`;
+        dashList.appendChild(li);
+      });
+    }
+
+    function markAllNotificationsRead(){
+      updateData(STORAGE_KEYS.notifications, arr=>arr.map(n=>({...n, read:true})));
+      renderAllNotifications();
+    }
+    function clearNotifications(){
+      saveData(STORAGE_KEYS.notifications, []);
+      renderAllNotifications();
+    }
+
+    /* ============================
+       Reports & Charts
+       ============================ */
+    function initCharts(){
+      const ctx = document.getElementById('trendChart').getContext('2d');
+      trendChart = new Chart(ctx, {
+        type:'line',
+        data:{labels:[], datasets:[{label:'Average Score', data:[], borderColor:'#2b6bd6', backgroundColor:'rgba(43,107,214,0.12)', tension:0.4}]},
+        options:{responsive:true, plugins:{legend:{display:false}}}
+      });
+
+      const rctx = document.getElementById('reportChart').getContext('2d');
+      reportChart = new Chart(rctx, {
+        type:'bar',
+        data:{labels:[], datasets:[{label:'Score', data:[], backgroundColor:'#0b3d91'}]},
+        options:{responsive:true}
+      });
+    }
+
+    function renderTrendChart(){
+      const reviews = getData(STORAGE_KEYS.reviews) || [];
+      // monthly average for last 6 months
+      const months = [];
+      const data = [];
+      for(let i=5;i>=0;i--){
+        const d = new Date(); d.setMonth(d.getMonth()-i);
+        const key = d.toLocaleString('default',{month:'short', year:'numeric'});
+        months.push(key);
+        const avg = reviews.filter(r=>{
+          const dt = new Date(r.date);
+          return dt.getMonth()===d.getMonth() && dt.getFullYear()===d.getFullYear();
+        }).reduce((acc,cur,_,arr)=>acc + (cur.score||0)/(arr.length||1),0);
+        data.push(Math.round((avg || 0)*10)/10);
+      }
+      trendChart.data.labels = months;
+      trendChart.data.datasets[0].data = data;
+      trendChart.update();
+    }
+
+    function renderReportChart(){
+      const sel = document.getElementById('reportSelect');
+      const type = sel ? sel.value : 'topPerformers';
+      const reviews = getData(STORAGE_KEYS.reviews) || [];
+      const staff = getData(STORAGE_KEYS.staff) || [];
+      if(type==='topPerformers'){
+        // compute average per staff
+        const map = {};
+        reviews.forEach(r=>{
+          map[r.staffId] = map[r.staffId] || {sum:0,count:0};
+          map[r.staffId].sum += r.score || 0; map[r.staffId].count++;
+        });
+        const arr = Object.keys(map).map(k=>({staffId:k, avg: map[k].sum / map[k].count}));
+        arr.sort((a,b)=>b.avg-a.avg);
+        const labels = arr.slice(0,6).map(a=> (staff.find(s=>s.id===a.staffId)?.name || '—'));
+        const data = arr.slice(0,6).map(a=>Math.round(a.avg*10)/10);
+        reportChart.data.labels = labels; reportChart.data.datasets[0].data = data; reportChart.update();
+      } else {
+        // fallback: show department counts
+        const deps = getData(STORAGE_KEYS.departments) || [];
+        const labels = deps.map(d=>d.name);
+        const data = deps.map(d=> (getData(STORAGE_KEYS.staff)||[]).filter(s=>s.department===d.id).length);
+        reportChart.data.labels = labels; reportChart.data.datasets[0].data = data; reportChart.update();
+      }
+    }
+
+    /* ============================
+       Reports Export
+       ============================ */
+    function exportCSV(){
+      const staff = getData(STORAGE_KEYS.staff) || [];
+      const headers = ['Staff ID','Name','Role','Department','Email','Phone','Date Joined','Qualification','Status'];
+      const rows = staff.map(s=>[
+        s.staffId, s.name, s.role, (getData(STORAGE_KEYS.departments)||[]).find(d=>d.id===s.department)?.name || '', s.email, s.phone, s.joined, s.qualification, s.status
+      ]);
+      downloadCSV([headers, ...rows], 'spu_staff_export.csv');
+    }
+
+    function exportReviewsCSV(){
+      const reviews = getData(STORAGE_KEYS.reviews) || [];
+      const staff = getData(STORAGE_KEYS.staff) || [];
+      const users = getData(STORAGE_KEYS.users) || [];
+      const headers = ['Review ID','Staff','Reviewer','Category','Score','Status','Date','Comments'];
+      const rows = reviews.map(r=>[
+        r.id, staff.find(s=>s.id===r.staffId)?.name || '', users.find(u=>u.id===r.reviewerId)?.name || '', r.category, r.score, r.status, r.date, r.comments
+      ]);
+      downloadCSV([headers, ...rows], 'spu_reviews_export.csv');
+    }
+
+    function downloadCSV(rows, filename){
+      const csv = rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ============================
+       Settings, Backup & Restore
+       ============================ */
+    function loadSettingsToUI(){
+      const s = getData(STORAGE_KEYS.settings) || {};
+      document.getElementById('settingUniName').value = s.uniName || 'St Peters University';
+      document.getElementById('settingPrimary').value = s.primaryColor || '#0b3d91';
+      document.getElementById('settingPeriod').value = s.reviewPeriodMonths || 12;
+      document.getElementById('settingAnon').value = s.anonymousFeedback ? 'true' : 'false';
+    }
+    function saveSettings(){
+      const s = {
+        uniName: document.getElementById('settingUniName').value.trim(),
+        primaryColor: document.getElementById('settingPrimary').value,
+        reviewPeriodMonths: parseInt(document.getElementById('settingPeriod').value || '12'),
+        anonymousFeedback: document.getElementById('settingAnon').value === 'true'
+      };
+      saveData(STORAGE_KEYS.settings, s);
+      Swal.fire('Saved','Settings updated','success');
+      logAction(currentSession()?.user?.email || 'system', 'update_settings', s);
+    }
+
+    function backupData(){
+      const payload = {};
+      Object.values(STORAGE_KEYS).forEach(k=>{
+        payload[k] = getData(k) || null;
+      });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'spu_backup.json'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function restoreData(){
+      const input = document.createElement('input'); input.type='file'; input.accept='application/json';
+      input.addEventListener('change', (e)=>{
+        const file = e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev)=>{
+          try{
+            const data = JSON.parse(ev.target.result);
+            Object.keys(data).forEach(k=>{
+              if(Object.values(STORAGE_KEYS).includes(k)) saveData(k, data[k]);
+            });
+            Swal.fire('Restored','Data restored from file','success');
+            refreshAll();
+          }catch(err){
+            Swal.fire('Error','Invalid file','error');
+          }
+        };
+        reader.readAsText(file);
+      });
+      input.click();
+    }
+
+    /* ============================
+       Audit Logs
+       ============================ */
+    function renderLogs(){
+      const logs = getData(STORAGE_KEYS.logs) || [];
+      const list = document.getElementById('logsList');
+      list.innerHTML = '';
+      logs.forEach(l=>{
+        const li = document.createElement('li');
+        li.className = 'list-group-item';
+        li.innerHTML = `<div><strong>${l.action}</strong> — <span class="muted">${l.user}</span></div><div class="muted small">${new Date(l.ts).toLocaleString()}</div>`;
+        list.appendChild(li);
+      });
+    }
+
+    /* ============================
+       Profile
+       ============================ */
+    function openProfileModal(){
+      const s = currentSession();
+      if(!s || !s.user) { Swal.fire('Not signed in','Please sign in to edit profile','warning'); return; }
+      const u = s.user;
+      document.getElementById('profileName').value = u.name;
+      document.getElementById('profileEmail').value = u.email;
+      const modal = new bootstrap.Modal(document.getElementById('profileModal'));
+      modal.show();
+    }
+    function saveProfile(){
+      const s = currentSession();
+      if(!s || !s.user) return;
+      const users = getData(STORAGE_KEYS.users) || [];
+      const u = users.find(x=>x.email===s.user.email);
+      if(!u) return;
+      const newName = document.getElementById('profileName').value.trim();
+      const newPass = document.getElementById('profilePassword').value;
+      u.name = newName || u.name;
+      if(newPass) u.password = newPass;
+      saveData(STORAGE_KEYS.users, users);
+      setSession(u);
+      restoreSessionUI();
+      logAction(u.email, 'update_profile', null);
+      Swal.fire('Saved','Profile updated','success');
+      bootstrap.Modal.getInstance(document.getElementById('profileModal')).hide();
+    }
+
+    /* ============================
+       DataTables initialization
+       ============================ */
+    function initDataTables(){
+      // Use jQuery DataTables for the main staff table
+      $(document).ready(function(){
+        $('#staffTable').DataTable({ paging:false, info:false, searching:false, ordering:false });
+        $('#staffTableFull').DataTable({ pageLength:10 });
+        $('#reviewsTable').DataTable({ pageLength:8 });
+      });
+    }
+
+    /* ============================
+       Utilities & Refresh
+       ============================ */
+    function refreshAll(){
+      populateDeptSelects();
+      populateRoleSelect();
+      renderStaffTable();
+      renderStaffTableFull();
+      renderDepartments();
+      renderReviewsTable();
+      renderGoals();
+      renderAllNotifications();
+      renderLogs();
+      renderTrendChart();
+      renderReportChart();
+      renderSidebarCounts();
+      renderRecentActivities();
+      renderStaffSelects();
+    }
+
+    function renderSidebarCounts(){
+      const staff = getData(STORAGE_KEYS.staff) || [];
+      const reviews = getData(STORAGE_KEYS.reviews) || [];
+      const pending = reviews.filter(r=>r.status==='Pending').length;
+      const completed = reviews.filter(r=>r.status==='Completed').length;
+      document.getElementById('kpiPending').innerText = pending;
+      document.getElementById('kpiCompleted').innerText = completed;
+      const top = reviews.sort((a,b)=> (b.score||0)-(a.score||0))[0];
+      const topName = top ? (getData(STORAGE_KEYS.staff)||[]).find(s=>s.id===top.staffId)?.name : '—';
+      document.getElementById('kpiTop').innerText = topName || '—';
+    }
+
+    function renderRecentActivities(){
+      const logs = getData(STORAGE_KEYS.logs) || [];
+      const list = document.getElementById('recentActivities');
+      list.innerHTML = '';
+      logs.slice(0,6).forEach(l=>{
+        const li = document.createElement('li'); li.className='mb-2';
+        li.innerHTML = `<div><strong>${l.action}</strong><div class="muted small">${l.user} • ${new Date(l.ts).toLocaleString()}</div></div>`;
+        list.appendChild(li);
+      });
+    }
+
+    function renderStaffSelects(){
+      // For review staff and reviewer selects
+      populateReviewStaffs(); populateReviewReviewers();
+    }
+
+    /* ============================
+       Simple UI Helpers
+       ============================ */
+    function toggleTheme(){
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      document.getElementById('themeToggle').innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+    }
+
+    /* ============================
+       Misc helpers
+       ============================ */
+    function backupLocal(){
+      // convenience
+      backupData();
+    }
+
+    /* ============================
+       Initialize App
+       ============================ */
+    document.addEventListener('DOMContentLoaded', ()=>{
+      init();
+    });
+
+    // Expose some functions for debugging in console
+    window.SPU = {
+      getData, saveData, updateData, generateId, seedDemoData, logAction
+    };
+  </script>
+</body>
+</html>
